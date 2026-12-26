@@ -41,8 +41,51 @@ const AML_PAGINA = {
       precoAnterior: this.preco(d.querySelector(".ui-pdp-price__original-value")),
       vendidos: vendidos ? vendidos[0].trim() : "",
       nota: nota && avaliacoes ? `${nota.replace(".", ",")} (${avaliacoes})` : nota.replace(".", ","),
-      galeria: d.querySelectorAll(".ui-pdp-gallery__wrapper").length || null,
+      ...this.galeria(),
+      descricao: this.texto(d, ".ui-pdp-description__content").length,
+      ficha: d.querySelectorAll(".andes-table__row").length,
+      freteGratis: this.noProduto("p, span, div", /^(chegar|frete|envio).{0,60}gr[áa]tis/i),
+      full: this.noProduto("p, span, div", /^(armazenado e )?enviado pelo\s*full/i),
+      catalogo: /\/p\/MLB\d/i.test(location.pathname),
+      vendedor: this.vendedor(),
     };
+  },
+
+  galeria() {
+    const itens = Array.from(document.querySelectorAll(".ui-pdp-gallery__wrapper"));
+    const videos = itens.filter((i) => i.querySelector(".clip-wrapper, video, iframe")).length;
+    return { fotos: itens.length - videos, video: videos > 0 };
+  },
+
+  /** Procura dentro do anúncio, sem contar os carrosséis de outros produtos. */
+  noProduto(seletor, padrao) {
+    return Array.from(document.querySelectorAll(".ui-pdp-container")).some((c) =>
+      Array.from(c.querySelectorAll(seletor)).some(
+        (e) => !e.closest("[class*='recommendations'], [class*='carousel']") && padrao.test(e.textContent.replace(/\s+/g, " ").trim())
+      )
+    );
+  },
+
+  vendedor() {
+    const bloco = this.texto(document, ".ui-seller-data");
+    const titulo = this.texto(document, ".ui-pdp-seller-summary__header__info-container__title, .ui-pdp-seller__header__title");
+    const nome = titulo.replace(/^(loja oficial|vendido por)\s*/i, "");
+    if (!bloco && !nome) return null;
+    const nivel = bloco.match(/MercadoL[íi]der(?:\s+(?:Platinum|Gold))?/i);
+    const vendas = bloco.match(/(\+?\s*[\d.,]+(?:\s*(?:mil|mi|milh[õo]es))?)\s*vendas/i);
+    return {
+      nome,
+      oficial: /loja oficial/i.test(`${bloco} ${titulo}`),
+      nivel: nivel ? nivel[0] : "",
+      vendas: vendas ? `${vendas[1].trim()} vendas` : "",
+      atende: /bom atendimento/i.test(bloco),
+      pontual: /entrega no prazo/i.test(bloco),
+    };
+  },
+
+  resumoDaBusca() {
+    const total = document.querySelector(".ui-search-search-result__quantity-results");
+    return { termo: this.texto(document, "h1"), total: total ? AML_CALCULO.numero(total.textContent) : null };
   },
 
   cartoes() {
@@ -79,6 +122,7 @@ const AML_PAGINA = {
           nota: nota ? nota[1].replace(".", ",") : "",
           vendidos: vendidos ? vendidos[0].trim() : "",
           frete_gratis: /gr[áa]tis/i.test(this.texto(c, "[class*='poly-component__shipping']")) ? "sim" : "não",
+          full: c.querySelector('[aria-label="Enviado pelo FULL"]') ? "sim" : "não",
           patrocinado: patrocinado ? "sim" : "não",
           link,
         };

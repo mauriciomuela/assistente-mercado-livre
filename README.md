@@ -1,17 +1,29 @@
-# Assistente de Margem para Mercado Livre
+# Assistente do Vendedor para Mercado Livre
 
-Extensão gratuita para o Chrome. Ela mostra **quanto sobra em cada venda** direto na página do anúncio e salva os produtos da busca em planilha.
+Extensão gratuita para o Chrome. Na página do anúncio, ela mostra **quanto sobra em cada venda** e o que falta no anúncio. Na busca, mostra um **raio-x dos preços** e salva os produtos em planilha.
 
 Sem cadastro, sem senha e sem mensalidade.
 
-<img src="imagens/painel.png" alt="Painel da extensão com preço, custo, comissão, imposto e o lucro por venda" width="300">
+<img src="imagens/painel.png" alt="Painel no anúncio com lucro por venda, quanto pagar no produto, análise do anúncio e dados do vendedor" width="300"> <img src="imagens/busca.png" alt="Raio-x da busca com menor preço, preço do meio e maior preço, frete grátis, Full, patrocinados e mais vendidos" width="300">
+
+*Imagens com produtos de exemplo.*
 
 ## O que ela faz
 
-- **Calcula a margem:** lucro por venda, margem, retorno sobre o custo e preço mínimo para não ter prejuízo.
-- **Mostra quanto pagar no produto:** você escolhe a margem que quer e ela diz o custo máximo.
-- **Lembra o que você digitou:** custo e frete ficam guardados por anúncio.
-- **Exporta a busca:** título, preço, marca ou loja, nota, vendidos, frete grátis e link, em um arquivo que abre no Excel ou no Google Planilhas. Vão os produtos da página que está aberta.
+**No anúncio**
+
+- **Lucro por venda:** margem, retorno sobre o custo e preço mínimo para não ter prejuízo. O preço vem da página; custo, comissão, imposto e frete você digita.
+- **Quanto pagar no produto:** o custo ótimo e o custo limite, conforme a margem que você quer e a menor que aceita.
+- **Análise do anúncio:** fotos, vídeo, título, ficha técnica, descrição, frete grátis e nota. Mostra o que está bom e o que falta.
+- **Vendas estimadas:** a partir do número de vendidos que aparece na página.
+- **Vendedor:** loja oficial, nível MercadoLíder, total de vendas e atendimento, quando a página mostra.
+- **Memória:** custo e frete ficam guardados por anúncio.
+
+**Na busca**
+
+- **Raio-x:** menor preço, preço do meio e maior preço, e quantos têm frete grátis, Full ou são patrocinados.
+- **Mais vendidos** da página aberta.
+- **Planilha:** título, preço, marca ou loja, nota, vendidos, frete grátis, Full, patrocinado e link, em um arquivo que abre no Excel ou no Google Planilhas.
 
 ## Como instalar
 
@@ -23,7 +35,7 @@ Você precisa de um computador com Google Chrome. Também deve funcionar no Edge
 4. Ligue o **Modo do desenvolvedor**, no canto superior direito.
 5. Clique em **Carregar sem compactação** e escolha a pasta `assistente-de-margem`, a que tem o arquivo `manifest.json` dentro.
 
-Pronto. Abra um anúncio no Mercado Livre e clique no botão verde **Calcular margem**, embaixo à esquerda. Se a página já estava aberta, atualize com F5.
+Pronto. Abra um anúncio no Mercado Livre e clique no botão verde **Analisar anúncio**, embaixo à esquerda. Na busca, o botão é **Raio-x da busca**. Se a página já estava aberta, atualize com F5.
 
 ### Como atualizar
 
@@ -36,6 +48,8 @@ Em `chrome://extensions`, clique em **Remover**. Os valores guardados são apaga
 ## Confira os valores
 
 A comissão começa em 12% **só como exemplo**. Comissão, frete e taxas mudam conforme a categoria, o tipo de anúncio e a sua conta. Veja os valores certos na sua conta e digite no painel. A extensão faz a conta, mas a decisão do preço é sua.
+
+A análise do anúncio usa critérios desta extensão e **não é a nota oficial do Mercado Livre**. As vendas são estimativas: o site arredonda o número e, em página de catálogo, soma todos os vendedores do produto. Descrição e ficha técnica podem carregar só depois que você rola a página.
 
 ## Privacidade
 
@@ -58,7 +72,7 @@ JavaScript puro, sem dependências e sem etapa de compilação. O código está 
 |---|---|
 | `calculo.js` | as contas |
 | `pagina.js` | leitura da página |
-| `painel.js` | painel da calculadora |
+| `painel.js` | painel do anúncio e da busca |
 | `exportar.js` | planilha da busca |
 
 Teste das contas, com Node.js 20 ou mais novo:

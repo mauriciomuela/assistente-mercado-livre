@@ -35,3 +35,27 @@ test("planilha: centavos com vírgula, aspas e fórmula neutralizada", () => {
   assert.ok(s.startsWith("\uFEFF"));
   assert.ok(s.includes(`"'=SOMA(A1) ""x""";"39,50";"+5mil vendidos";""`), s);
 });
+
+test("quantidade vendida em português", () => {
+  for (const [t, n] of [["+10 mil vendidos", 10000], ["+1000 vendidos", 1000], ["+5mil vendidos", 5000], ["37 vendidos", 37], ["", null]])
+    assert.equal(C.quantidade(t), n, t);
+});
+
+test("análise do anúncio separa o que está bom do que falta", () => {
+  const bom = C.analise({ titulo: "x".repeat(45), fotos: 8, video: true, ficha: 12, descricao: 500, freteGratis: true, nota: "4,9 (120)" });
+  assert.equal(bom.bons.length, 7); assert.equal(bom.ruins.length, 0);
+  const fraco = C.analise({ titulo: "Garrafa", fotos: 1, video: false, ficha: 0, descricao: 0, freteGratis: false, nota: "" });
+  assert.equal(fraco.total, 6); assert.equal(fraco.ruins.length, 6); assert.match(fraco.ruins[0], /^Só 1 foto:/);
+});
+
+test("retrato da busca", () => {
+  const p = (preco, vendidos, x = {}) => ({ preco, vendidos, frete_gratis: "não", full: "não", patrocinado: "não", ...x });
+  const b = C.busca([p(10, "+5mil vendidos", { full: "sim" }), p(30, "+100 vendidos", { frete_gratis: "sim" }), p(20, ""), p(null, "", { patrocinado: "sim" })]);
+  assert.deepEqual([b.quantos, b.menor, b.meio, b.maior, b.full, b.freteGratis, b.patrocinados, b.maisVendidos.length], [4, 10, 20, 30, 1, 1, 1, 2]);
+  assert.equal(C.busca([]).meio, null);
+});
+
+test("custo limite respeita a menor margem aceita", () => {
+  const r = C.resultado({ preco: 100, comissao: 12, imposto: 8, margemDesejada: 30, margemMinima: 15 });
+  perto(r.custoMaximo, 50); perto(r.custoLimite, 65);
+});
